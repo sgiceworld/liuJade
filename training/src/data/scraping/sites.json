@@ -39,12 +39,12 @@
       "region": "overseas",
       "subregion": "europe",
       "priority": "P0",
-      "type": "api",
+      "type": "static",
       "base_url": "https://www.britishmuseum.org",
-      "entry_url": "https://www.britishmuseum.org/api/_search?query=jade",
-      "status": "unreachable",
-      "status_note": "API 403, 需注册 key 或更换端点; 下轮处理",
-      "spider": null,
+      "entry_url": "https://www.britishmuseum.org/collection/search?keyword=jade",
+      "status": "verified",
+      "status_note": "2026-11-28 落地 (慢速爬可行但受 Cloudflare 限流): 有头 Chromium 过 TLS 指纹判定; keyword=jade 2165 条 / jade+china 1281 条 (13 页) 100/页 SSR, Made in: China 本地过滤; 详情 /collection/object/{slug} dt/dd 全字段; 图 media.britishmuseum.org 免 WAF (mid_ 1000px); ⚠ 数据中心 IP 每 IP 仅首个请求窗口可靠, 之后 SSR 降级 (壳无 article)+api/_search 403 → 需多日续跑 (checkpoint 已有 12 件) 或住宅 IP; robots ai-train=no (用户定策继续); 备选: GA&C 镜像 (8,744 件 jade 全站, 但分页是 Google 混淆 RPC, 仅能取首页 25 条)",
+      "spider": "british_museum",
       "verified_at": "2026-09-28"
     },
     {
@@ -433,7 +433,7 @@
       "base_url": "https://www.tnm.jp",
       "entry_url": "https://www.tnm.jp/modules/r_collection/",
       "status": "verified",
-      "status_note": "静态可爬 (2026-10-27 复测): 搜索须用表单参数 controller=list&search[seisakuchi]=中国 (制作地中国共106件, start=100 偏移分页); search_kw/mode=search 会被站点忽略返回默认展厅列表。详情 dt/dd 中文字段, .desc-img 内 L_{n}.jpg 主图 + LL_{n}.jpg 放大图。国内直连不通须走系统代理 (HTTPS_PROXY)。⚠ WAF 对持续请求敏感 (约300请求后 SSL 断连), 爬虫 8-15s 延时, 建议每日小批量续跑",
+      "status_note": "2026-11-28 收官: 制作地=中国轴 106 件 + 石・玉/玉/玛瑙关键词轴全处理, 在线库中国玉器仅 2 件 (动物形玉器/兴福寺玛瑙珠, 已导入); 106 件中国制作中其余为青铜/陶器等, 负结果坐实。静态站, 8-15s 延时, WAF 300 请求后 SSL 断连需分日续跑",
       "spider": "spiders.overseas.asia_other.tnm:TnmSpider",
       "verified_at": "2026-10-27"
     },

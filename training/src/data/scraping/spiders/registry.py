@@ -34,6 +34,7 @@ from .domestic.provincial.gansu import GansuSpider
 from .domestic.provincial.hebei import HebeiSpider
 from .domestic.provincial.shanghai import ShanghaiSpider
 from .domestic.provincial.zhejiang import ZhejiangSpider
+from .overseas.europe.british_museum import BritishMuseumSpider
 
 SPIDERS: Dict[str, Type[BaseJadeSpider]] = {
     'met': MetSpider,
@@ -62,4 +63,5 @@ SPIDERS: Dict[str, Type[BaseJadeSpider]] = {
     'hebei': HebeiSpider,
     'shanghai': ShanghaiSpider,
     'zhejiang': ZhejiangSpider,
+    'british_museum': BritishMuseumSpider,
 }

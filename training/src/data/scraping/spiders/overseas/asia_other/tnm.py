@@ -45,10 +45,13 @@ class TnmSpider(BaseJadeSpider):
 
     # 搜索轴: (表单字段, 取值), 2026-10-28 探测结果见模块 docstring
     # 关键词轴结果与制作地轴有重叠, 按 item_id 去重; 软玉/翡翠轴无结果不列
+    # 2026-11-28 教训: 制作地=中国轴 (106 件) 曾漏加, 多数中国制作
+    # 玉器题名不含"玉"字, 关键词轴抓不到
     SEARCH_AXES = [
         ('keyword', '石・玉'),
         ('keyword', '玉'),
         ('keyword', '玛瑙'),
+        ('seisakuchi', '中国'),
     ]
 
     def __init__(self, config=None):
