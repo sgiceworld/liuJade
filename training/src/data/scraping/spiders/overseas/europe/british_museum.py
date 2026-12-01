@@ -73,54 +73,55 @@ class BritishMuseumSpider(BaseJadeSpider):
         self._records: Dict[str, Dict] = {}
         self._pw = None          # playwright 实例
         self._browser = None     # 有头 Chromium (WAF 需要)
-        self._page = None
         self._remaining = 0      # 详情页剩余计数 (最后一件时关浏览器)
 
     # ── Playwright ──
 
     def _ensure_browser(self):
-        if self._page is not None:
+        if self._browser is not None:
             return
         from playwright.sync_api import sync_playwright
         self._pw = sync_playwright().start()
-        # 有头: WAF TLS 指纹判定, 无头被卡 JS 挑战 (2026-11-28 实测)
+        # 有头: WAF TLS 指纹判定, 无头被卡 JS 挑战 (2026-11-28 实测);
+        # context 每次抓取新建 (2026-11-30 教训: 降级绑 session 指纹)
         self._browser = self._pw.chromium.launch(headless=False)
-        self._page = self._browser.new_page(
-            viewport={'width': 1000, 'height': 800})
 
     def _fetch_html(self, url: str, timeout_ms: int = 60000,
-                    retries: int = 5, backoff: int = 60) -> str:
-        """有头浏览器抓 HTML; 卡挑战/降级页时指数退避重试。
+                    retries: int = 3, backoff: int = 45) -> str:
+        """有头浏览器抓 HTML。
 
-        (2026-11-28 教训: 高频请求触发 Cloudflare 挑战模式, 全站
-        403/SSR 降级 (无 <article>); 必须慢速 + 长退避。)
+        关键教训 (2026-11-30 实测): Cloudflare 降级 (SSR 无
+        <article>) 绑定**浏览器上下文/session 指纹**而非 IP ——
+        同一 context 第 2 页起必降级, 每页新建 context 全过。
+        故每次抓取用全新 context, 用完即关。
         """
         for attempt in range(retries):
+            ctx = self._browser.new_context(
+                viewport={'width': 1000, 'height': 800})
+            page = ctx.new_page()
             try:
-                self._page.goto(url, timeout=timeout_ms,
-                                wait_until='domcontentloaded')
+                page.goto(url, timeout=timeout_ms,
+                          wait_until='domcontentloaded')
+                passed = False
+                for _ in range(20):
+                    if 'moment' not in page.title():
+                        passed = True
+                        break
+                    page.wait_for_timeout(4000)
+                if passed:
+                    time.sleep(6)
+                    content = page.content()
+                    if '<article' in content \
+                            or 'media.britishmuseum.org' in content \
+                            or '<dt' in content:
+                        return content
+                    print(f"    ⚠ BM 页面降级, {backoff}s 后重试 {url[:80]}")
+                else:
+                    print(f"    ⚠ BM 挑战未通过, {backoff}s 后重试 {url[:80]}")
             except Exception as e:
                 print(f"    ⚠ BM goto 失败 ({type(e).__name__}): {str(e)[:60]}, {backoff}s 后重试")
-                time.sleep(backoff)
-                continue
-            # Cloudflare 挑战页自动通过 (有头模式); 通过后等 SSR 渲染
-            passed = False
-            for _ in range(20):
-                if 'moment' not in self._page.title():
-                    passed = True
-                    break
-                self._page.wait_for_timeout(5000)
-            if not passed:
-                print(f"    ⚠ BM 挑战未通过, {backoff}s 后重试 {url[:80]}")
-                time.sleep(backoff)
-                continue
-            time.sleep(6)
-            content = self._page.content()
-            # 降级页判定: 搜索页必有 <article>; 详情页必有 media 图或 dt
-            if '<article' in content or 'media.britishmuseum.org' in content \
-                    or '<dt' in content:
-                return content
-            print(f"    ⚠ BM 页面降级 (无内容), {backoff}s 后重试 {url[:80]}")
+            finally:
+                ctx.close()
             time.sleep(backoff)
         raise RuntimeError(f"british_museum: {retries} 次尝试仍失败: {url[:80]}")
 
