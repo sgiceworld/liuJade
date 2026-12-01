@@ -45,7 +45,7 @@ SPIDERS: Dict[str, Type[BaseJadeSpider]] = {
     'knmdb': KnmdbSpider,
     'colbase': ColbaseSpider,
     'npm': NpmSpider,
-    'gugong': GugongSpider,  # 骨架 (需 Playwright, 下轮实现)
+    'gugong': GugongSpider,  # 2026-12-01 落地: digicol queryList API + 800px 图
     'guobo': GuoboSpider,
     'capital_museum': CapitalMuseumSpider,
     'yin_ruins': YinRuinsSpider,

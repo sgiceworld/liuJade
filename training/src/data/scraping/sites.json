@@ -69,13 +69,13 @@
       "region": "domestic",
       "subregion": "central",
       "priority": "P0",
-      "type": "js",
+      "type": "api",
       "base_url": "https://www.dpm.org.cn",
       "entry_url": "https://www.dpm.org.cn/collection/jade/",
-      "status": "unreachable",
-      "status_note": "探测(2026-09-28): 网络错误: HTTPError",
-      "spider": "spiders.domestic.central.gugong:GugongSpider",
-      "verified_at": "2026-09-28"
+      "status": "verified",
+      "status_note": "2026-12-01 落地: 旧 /collection/jade/ 404, 真身在 digicol.dpm.org.cn (数字文物库); POST /cultural/queryList (categoryList=[21] 玉石器 5807 件/182页×32, 行含 name/故号/dynastyName/centerImage 425px); 图列表 GET /cultural/listCulturalImage?id={uuid} → 800px 原图; 全分辨率是瓦片金字塔 (iView, 不重建); 图源 COS 公开直下; robots 404; 2026-09-28 HTTPError 已恢复",
+      "spider": "gugong",
+      "verified_at": "2026-12-01"
     },
     {
       "id": "guobo",
