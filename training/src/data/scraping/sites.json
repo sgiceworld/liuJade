@@ -43,7 +43,7 @@
       "base_url": "https://www.britishmuseum.org",
       "entry_url": "https://www.britishmuseum.org/collection/search?keyword=jade",
       "status": "verified",
-      "status_note": "2026-11-28 落地 (慢速爬可行但受 Cloudflare 限流): 有头 Chromium 过 TLS 指纹判定; keyword=jade 2165 条 / jade+china 1281 条 (13 页) 100/页 SSR, Made in: China 本地过滤; 详情 /collection/object/{slug} dt/dd 全字段; 图 media.britishmuseum.org 免 WAF (mid_ 1000px); ⚠ 数据中心 IP 每 IP 仅首个请求窗口可靠, 之后 SSR 降级 (壳无 article)+api/_search 403 → 需多日续跑 (checkpoint 已有 12 件) 或住宅 IP; robots ai-train=no (用户定策继续); 备选: GA&C 镜像 (8,744 件 jade 全站, 但分页是 Google 混淆 RPC, 仅能取首页 25 条)",
+      "status_note": "2026-11-30/12-01 收官: 1070 件中国玉器导入 (1229 候选全处理, jade+china 组合词 1281 条发现); 关键教训: Cloudflare SSR 降级绑定浏览器 context/session 指纹而非 IP —— 同一 context 第 2 页必降级, 每页新建 context 全过 (有头 Chromium); 图 media 域免 WAF; robots ai-train=no (用户定策继续); 备选 GA&C 镜像 (8,744 jade, Google 混淆 RPC 分页, 仅首页 25 条可取)",
       "spider": "british_museum",
       "verified_at": "2026-09-28"
     },
