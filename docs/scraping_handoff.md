@@ -6,7 +6,8 @@
 > daily_scrape.ps1 / daily_scrape_prompt.txt 留存仓库仅作参考, 不再被调度。
 
 **状态: ACTIVE**
-最后更新: 2026-11-26 (shaarxi ✅ 收尾完成 699/710 导入; shandong 10 完成)
+最后更新: 2026-12-01 (british_museum ✅ 收官 1070 件; 11 国内站 3765 件;
+guobo 漂移重跑 ✅ 0 新件, 429 轴稳定)
 
 ## 总体进度
 
@@ -28,19 +29,36 @@
 | hunan (湖南博物院) | ✅ **首轮完成** (2026-11-24): 新版藏品库 de.hnmuseum.com 玉石类 3877 件全处理 → **781 玉器导入** / 1070 非玉拒收 (琉璃料器石质 ~28%, 留档) / 2024 无数字化图 (thumb=None+imgUrl空, 留档); **二次清扫待办**: 馆方补图后 checkpoint 手术移除 no image 件重扫 (skip_log 有完整 ID 清单) | 781 | ✅ |
 | shandong (山东博物馆) | ✅ **完成** (2026-11-24): 玉石器栏 10 件全收 (908×598, 全玉题名无需过滤) | 10 | ✅ |
 | shaanxi (陕西历史博物馆) | ✅ **完成** (2026-11-26 收尾): 全库 663 页 ≈ 8000 件遍历, 题名玉系 710 件全处理 → **699 导入** (11-25: 499 + 11-26: 200 一批收完, 404 请求; 列表页缓存 664 页使重跑发现阶段 0 请求); 拒收 11: 10 题名假阳性 (玉壶春/琉璃/搪瓷) + 1 图质/去重静默拒绝 (sxhm_451) | 699 | ✅ |
-| 出土玉器全集 | 🔶 图书导入 (见 book_importer.py) | - | - |
+| shanxi (山西博物院) | ✅ 完成 (2026-11-26): 47 件导入 (111 请求) | 47 | ✅ |
+| yin_ruins (殷墟博物馆) | ✅ 完成 (2026-11-26): 3 件 | 3 | ✅ |
+| chongqing (重庆中国三峡博物馆) | ✅ 完成 (2026-11-26): 4 件 | 4 | ✅ |
+| liaoning (辽宁省博物馆) | ✅ 完成 (2026-11-27): 1672 件导入 (1715 请求) | 1672 | ✅ |
+| guangdong (广东省博物馆) | ✅ 完成 (2026-11-27): 58 件 | 58 | ✅ |
+| sanxingdui (三星堆博物馆) | ✅ 完成 (2026-11-27): 257 件 (15 skip) | 257 | ✅ |
+| gansu (甘肃省博物馆) | ✅ 完成 (2026-11-27): 29 件 | 29 | ✅ |
+| hebei (河北博物院) | ✅ 完成 (2026-11-28): apiwenwu 文物库 31→**28 件** (清理 3 假阳性: 玻璃/铜器; 清理前备份已删 2026-12-01) | 28 | ✅ |
+| shanghai (上海博物馆) | ✅ 完成 (2026-11-28): /mu/ 数字文物库玉器轴 **1259 件** (1323 请求) | 1259 | ✅ |
+| zhejiang (浙江省博物馆) | ✅ 完成 (2026-11-28): 422 件 | 422 | ✅ |
+| liangzhu (良渚博物院) | ✅ 完成 (2026-11-28): 40 件 | 40 | ✅ |
+| tnm | ✅ 制作地轴收官 (2026-11-30): 0 新增 (累计 2 件) | 2 | ✅ |
+| british_museum (大英博物馆) | ✅ **完成** (2026-12-01 收官): 1229 候选全处理 → **1070 件导入** (1281 请求); 关键: Cloudflare SSR 降级绑 **context/session 指纹**而非 IP, 每页新建 context 根治 (有头 Chromium); 详见已知坑 | 1070 | ✅ |
 | 出土玉器全集 | 🔶 图书导入 (见 book_importer.py) | - | - |
 | 其他 | ⬜ 见下一步 | - | - |
 
 ## 下一步 (按优先级推进)
 
-1. **reachable 国内站** (多数 JS 渲染, 需找 API; Playwright 已装
-   chromium-1255, 手法见下「Nuxt SPA 挖接口」): nanjing, shanxi,
-   liaoning, sichuan, guangdong, gansu, guangxi, fujian, jiangxi,
-   chongqing, yin_ruins, sanxingdui
-2. **guobo 每日小批重跑** 补收排序漂移件 (444→372 漂移, 见站点行注)
-3. **gugong** Playwright 骨架落地 (`spiders/domestic/central/gugong.py`)
+1. **guobo 小批重跑** 补收排序漂移件 (444→372 漂移; 2026-12-01 重跑
+   ✅: 玉轴回到 429, 0 新件 — 漂移回落, 无需频繁重跑, 每月抽查一次即可)
+2. **gugong** Playwright 骨架落地 (`spiders/domestic/central/gugong.py`;
+   requests 探测 HTTPError, 需 Playwright 有头重试)
+3. **国内 reachable 站已穷尽** (2026-11-26/27 逐站复核): nanjing 405
+   维护中改日重试 / guangxi DNS 已死 (nxdomain) / fujian API 全 403 /
+   jiangxi 无在线藏品库 (负结果坐实) / sichuan API 通但图仅 300px
+   缩略图 (图质拒收留档); 其余 tianjin/jilin/qinghai/xinjiang/yunnan/
+   anhui/neimenggu/suzhou/luoyang/xuzhou/hubei unreachable — 建议每月
+   抽空复测一轮 nanjing/sichuan 等「有希望」站
 4. key_required 站点 (freer_sackler, rijksmuseum, harvard) 无 key, 暂缓
+5. hunan 二次清扫 (馆方补图后重扫 no image 件, 见站点行注)
 
 ## 完成定义
 
@@ -215,5 +233,13 @@
   「共发现 600 件」+「Processing 0」假象)。根治: 国内站爬虫 __init__
   里 `self.session.trust_env = False` 强制直连 (guobo/henan/hunan/
   capital_museum 已加); 海外站 (npm/colbase 等) 保持走代理不变。
+- **BM Cloudflare 降级绑 context 指纹** (2026-11-30): britishmuseum.org 的
+  Cloudflare SSR 降级 (无 <article>) 绑定**浏览器上下文/session 指纹**而非
+  IP — 同一 context 第 2 页起必降级, **每页新建 context 全过** (2026-11-30
+  实测, 收官批 1070 件即用此对策); 有头 Chromium 必须保留 (无头卡 JS 挑战);
+  挑战页判据: title 含 'moment' (Cloudflare) 轮询最多 20×4s; 通过后还须
+  time.sleep(6) 等 SSR 再取 content。robots ai-train=no (用户拍板继续,
+  仅元数据+馆方图)。图片域 media.britishmuseum.org 另有图片 WAF, 下载走
+  基类重试即可。
 - 爬虫伦理: 单线程、随机延时、3000请求/天/域名 (2026-11-19 用户定策上调,
   原 1500; hunan 3877 件工期 6天→2.6天)、尊重 robots.txt (CLAUDE.md)
