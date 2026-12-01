@@ -6,8 +6,7 @@
 > daily_scrape.ps1 / daily_scrape_prompt.txt 留存仓库仅作参考, 不再被调度。
 
 **状态: ACTIVE**
-最后更新: 2026-12-01 (british_museum ✅ 收官 1070 件; 11 国内站 3765 件;
-guobo 漂移重跑 ✅ 0 新件, 429 轴稳定)
+最后更新: 2026-12-01 (gugong 落地开爬 5734 件; BM 收官 1070; guobo 重跑 0 新件)
 
 ## 总体进度
 
@@ -42,15 +41,17 @@ guobo 漂移重跑 ✅ 0 新件, 429 轴稳定)
 | liangzhu (良渚博物院) | ✅ 完成 (2026-11-28): 40 件 | 40 | ✅ |
 | tnm | ✅ 制作地轴收官 (2026-11-30): 0 新增 (累计 2 件) | 2 | ✅ |
 | british_museum (大英博物馆) | ✅ **完成** (2026-12-01 收官): 1229 候选全处理 → **1070 件导入** (1281 请求); 关键: Cloudflare SSR 降级绑 **context/session 指纹**而非 IP, 每页新建 context 根治 (有头 Chromium); 详见已知坑 | 1070 | ✅ |
+| gugong (故宫数字文物库) | 🔶 **开爬** (2026-12-01 落地): digicol.dpm.org.cn queryList API, 玉石器 5807 件 → 题名玉系过滤 **5734 件**, 800px 原图 (listCulturalImage, 全分辨率是瓦片金字塔不重建); 批 1 进行中, 预计 2 天 (3000 请求/日) | 0 | 🔶 |
 | 出土玉器全集 | 🔶 图书导入 (见 book_importer.py) | - | - |
 | 其他 | ⬜ 见下一步 | - | - |
 
 ## 下一步 (按优先级推进)
 
-1. **guobo 小批重跑** 补收排序漂移件 (444→372 漂移; 2026-12-01 重跑
+1. **gugong 爬完** (2026-12-01 落地, 5734 件开爬): 每日 3000 请求
+   配额自动收尾, 次日「继续」即续跑 (checkpoint 断点续传), 爬完
+   --import-after 分批入库
+2. **guobo 小批重跑** 补收排序漂移件 (444→372 漂移; 2026-12-01 重跑
    ✅: 玉轴回到 429, 0 新件 — 漂移回落, 无需频繁重跑, 每月抽查一次即可)
-2. **gugong** Playwright 骨架落地 (`spiders/domestic/central/gugong.py`;
-   requests 探测 HTTPError, 需 Playwright 有头重试)
 3. **国内 reachable 站已穷尽** (2026-11-26/27 逐站复核): nanjing 405
    维护中改日重试 / guangxi DNS 已死 (nxdomain) / fujian API 全 403 /
    jiangxi 无在线藏品库 (负结果坐实) / sichuan API 通但图仅 300px
@@ -241,5 +242,16 @@ guobo 漂移重跑 ✅ 0 新件, 429 轴稳定)
   time.sleep(6) 等 SSR 再取 content。robots ai-train=no (用户拍板继续,
   仅元数据+馆方图)。图片域 media.britishmuseum.org 另有图片 WAF, 下载走
   基类重试即可。
+- **Playwright 直连 (系统代理失效时)** (2026-12-01, gugong): Windows
+  系统代理指向 Clash(127.0.0.1:7890) 而 Clash 未运行时, Chromium 仍读
+  注册表代理 → ERR_PROXY_CONNECTION_FAILED; `--no-proxy-server` 和
+  launch(proxy={'server':'direct://'}) 都无效, 必须
+  `args=['--proxy-server=direct://']` (国内站探测); 爬虫本体用 requests
+  + trust_env=False 不受影响。
+- **digicol 接口细节** (2026-12-01, gugong): POST /cultural/queryList
+  响应**无 code 字段** (categoryList 才有), 判空直接看 rows; 全分辨率
+  大图是 iView 瓦片金字塔 (image-bundle/{level}/{x}_{y}.png), 逐件重建
+  不划算, 用 GET /cultural/listCulturalImage 的 img.img-high 800px 图;
+  图源 COS 域公开直下 (robots 404); 旧入口 /collection/jade/ 已 404。
 - 爬虫伦理: 单线程、随机延时、3000请求/天/域名 (2026-11-19 用户定策上调,
   原 1500; hunan 3877 件工期 6天→2.6天)、尊重 robots.txt (CLAUDE.md)
