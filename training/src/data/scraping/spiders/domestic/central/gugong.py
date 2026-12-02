@@ -166,10 +166,12 @@ class GugongSpider(BaseJadeSpider):
                 return {'item_id': item_id, 'title': title, 'image_urls': [],
                         'skip_reason': '网络错误'}
 
+        # 800px 大图优先; center(425px 同图缩略) 仅无大图时兜底
+        # (2026-12-02: 同时下双份冗余缩略图使 COS 配额翻倍, 改为互斥)
         groups = []
         if big:
             groups.append(big)
-        if center:
+        elif center:
             groups.append([center])
         if not groups:
             return {'item_id': item_id, 'title': title, 'image_urls': [],
