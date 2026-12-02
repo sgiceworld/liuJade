@@ -40,9 +40,10 @@ JADE_TITLE_RE = re.compile(r'玉|翡翠|玛瑙|水晶|琥珀|绿松石|瑪瑙')
 FAKE_TITLE_RE = re.compile(r'玉壶春|汉白玉|玻璃|琉璃')
 NON_JADE_NAME_RE = re.compile(r'寿山|青田|珊瑚|珍珠|石')
 
-# listCulturalImage 片段: <img data-imageId=".." src="COS 800px" class="img-high" ...>
+# listCulturalImage 片段: 横/方图 class="img-high", 长条图 class="img-long"
+# (2026-12-02 教训: 只认 img-high 漏掉 243 件 img-long 长图)
 IMG_HIGH_RE = re.compile(
-    r'<img[^>]*\bclass="[^"]*img-high[^"]*"[^>]*>', re.I)
+    r'<img[^>]*\bclass="[^"]*img-(?:high|long)[^"]*"[^>]*>', re.I)
 SRC_RE = re.compile(r'\bsrc="([^"]+)"', re.I)
 
 
