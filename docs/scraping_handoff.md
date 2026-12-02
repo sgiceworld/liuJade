@@ -41,7 +41,7 @@
 | liangzhu (良渚博物院) | ✅ 完成 (2026-11-28): 40 件 | 40 | ✅ |
 | tnm | ✅ 制作地轴收官 (2026-11-30): 0 新增 (累计 2 件) | 2 | ✅ |
 | british_museum (大英博物馆) | ✅ **完成** (2026-12-01 收官): 1229 候选全处理 → **1070 件导入** (1281 请求); 关键: Cloudflare SSR 降级绑 **context/session 指纹**而非 IP, 每页新建 context 根治 (有头 Chromium); 详见已知坑 | 1070 | ✅ |
-| gugong (故宫数字文物库) | 🔶 **开爬** (2026-12-01 落地): digicol.dpm.org.cn queryList API, 玉石器 5807 件 → 题名玉系过滤 **5734 件**, 800px 原图 (listCulturalImage, 全分辨率是瓦片金字塔不重建); 批 1 进行中, 预计 2 天 (3000 请求/日) | 0 | 🔶 |
+| gugong (故宫数字文物库) | 🔶 **开爬中** (2026-12-01 落地): digicol queryList API, 玉石器 5807 → 题名过滤 **5734 件**, 800px 原图 (listCulturalImage; 全分辨率瓦片金字塔不重建); 12-01 批1: **1379 件 / 2726 图入库** (1621 件处理, COS 域 3000 请求配额收尾); img-long 长图变体漏匹配 243 件已手术回队 (backup 见 checkpoint.json.bak); 12-02 批2 进行中 | 1379 | 🔶 |
 | 出土玉器全集 | 🔶 图书导入 (见 book_importer.py) | - | - |
 | 其他 | ⬜ 见下一步 | - | - |
 
@@ -248,10 +248,14 @@
   launch(proxy={'server':'direct://'}) 都无效, 必须
   `args=['--proxy-server=direct://']` (国内站探测); 爬虫本体用 requests
   + trust_env=False 不受影响。
-- **digicol 接口细节** (2026-12-01, gugong): POST /cultural/queryList
+- **digicol 接口细节** (2026-12-01/02, gugong): POST /cultural/queryList
   响应**无 code 字段** (categoryList 才有), 判空直接看 rows; 全分辨率
   大图是 iView 瓦片金字塔 (image-bundle/{level}/{x}_{y}.png), 逐件重建
   不划算, 用 GET /cultural/listCulturalImage 的 img.img-high 800px 图;
   图源 COS 域公开直下 (robots 404); 旧入口 /collection/jade/ 已 404。
+  **图类双形** (12-02 教训): 长条图用 class="img-long" 而非 img-high,
+  只认 img-high 会整批漏掉长图 (批1 243 件全候选被拒); 正则要
+  img-(high|long) 双匹配。新站图片类名多变体时先统计落库率, 大比例
+  静默拒收优先怀疑解析器 (呼应 knmdb 教训)。
 - 爬虫伦理: 单线程、随机延时、3000请求/天/域名 (2026-11-19 用户定策上调,
   原 1500; hunan 3877 件工期 6天→2.6天)、尊重 robots.txt (CLAUDE.md)
