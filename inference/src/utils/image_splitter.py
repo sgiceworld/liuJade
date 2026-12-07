@@ -36,7 +36,32 @@ def split_page(image_path: str) -> dict:
     black = (arr[:,:,0] < 30) & (arr[:,:,1] < 30) & (arr[:,:,2] < 30)
     black_pct = black.mean()
 
-    if black_pct < 0.001:  # < 0.1% black pixels — likely text-only page
+    if black_pct < 0.001:  # < 0.1% black pixels
+        # 2026-12-07 白底整页照片分支: 《出土玉器全集》部分卷页为白底照片,
+        # 无纯黑像素但整页连续中灰内容 (实测均值 120-165, std 40+);
+        # 纯文字页 (扫描白底+灰字) 均值 180+ (实测 183-234), 阈值 170 无重叠。
+        # 判据: 均值 <170 且非白内容 >50% → 整页即照片。
+        gray = arr.mean(axis=2)
+        nonwhite = arr.min(axis=2) < 200
+        content_frac = nonwhite.mean()
+        if gray.mean() < 170 and content_frac > 0.5:
+            cols = np.where(nonwhite.any(axis=0))[0]
+            rows = np.where(nonwhite.any(axis=1))[0]
+            if len(cols) and len(rows):
+                x0, x1 = max(0, cols[0] - 20), min(w, cols[-1] + 20)
+                y0, y1 = max(0, rows[0] - 20), min(h, rows[-1] + 20)
+                artifact_bbox = (x0, y0, x1, y1)
+                text_bbox = (0, 0, w, h)  # 全页照片, 无独立文字区
+                base = Path(image_path)
+                artifact_path = str(base.parent / f"{base.stem}_artifact.png")
+                text_path = str(base.parent / f"{base.stem}_text.png")
+                img.crop(artifact_bbox).save(artifact_path)
+                img.crop(text_bbox).save(text_path)
+                return {'has_artifact': True, 'artifact_bbox': artifact_bbox,
+                        'artifact_path': artifact_path,
+                        'text_path': text_path,
+                        'layout': 'full-page-light'}
+        # 纯文字页
         return {'has_artifact': False, 'artifact_bbox': None,
                 'artifact_path': None, 'text_path': image_path,
                 'layout': 'text-only'}
