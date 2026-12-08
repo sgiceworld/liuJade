@@ -47,17 +47,26 @@ def main():
     ap.add_argument('--limit', type=int, default=None, help='仅处理前 N 条 (测试)')
     ap.add_argument('--skip-existing', action='store_true',
                     help='跳过 manifest 中已有裁剪图的记录')
+    ap.add_argument('--source', type=str, default=None,
+                    help='仅处理 source_detail LIKE 该值的记录 '
+                         '(如 "%%出土玉器全集%%"; 2026-12-07 教训: 不过滤会跑全库)')
     args = ap.parse_args()
 
     con = sqlite3.connect(str(args.db), timeout=30)
     cur = con.cursor()
+    where = "WHERE i.file_path IS NOT NULL"
+    params = []
+    if args.source:
+        where += " AND p.source_detail LIKE ?"
+        params.append(args.source)
     rows = cur.execute(
         "SELECT p.id, p.era, p.era_code, p.authenticity, p.product_name, "
         "       p.label_code, i.file_path "
         "FROM jade_pieces p LEFT JOIN images i ON i.piece_id = p.id "
-        "WHERE i.file_path IS NOT NULL"
+        + where, params
     ).fetchall()
-    print(f"待处理记录: {len(rows)} 条")
+    print(f"待处理记录: {len(rows)} 条" +
+          (f" (source={args.source})" if args.source else ""))
 
     existing = set()
     if args.manifest.exists():
